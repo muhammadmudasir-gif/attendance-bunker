@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance Bunker — how many classes can you skip?</title>
+<meta name="description" content="Track attendance per subject and see exactly how many classes you can still skip before you fall below the 75% rule. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <span>75% RULE</span><span>◆</span><span>NO BACKEND</span><span>◆</span><span>YOUR DATA STAYS IN THIS BROWSER</span><span>◆</span><span>75% RULE</span><span>◆</span><span>NO BACKEND</span><span>◆</span><span>YOUR DATA STAYS IN THIS BROWSER</span><span>◆</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">Student tool № 01 · attendance math</p>
+    <h1>Attendance<br><em>Bunker</em></h1>
+    <p class="standfirst">Two numbers per subject: classes held, classes attended. Everything else is arithmetic — including the only question that matters on a cold morning: <strong>how many can I still skip?</strong></p>
+    <div class="rule-strip">
+      <label for="target">Target</label>
+      <input id="target" type="number" min="1" max="100" step="1" value="75" inputmode="numeric">
+      <span class="pct">%</span>
+      <span class="rule-strip__hint">Change it if your department uses a different cutoff.</span>
+    </div>
+  </header>
+
+  <section class="summary" id="summary" aria-live="polite">
+    <div class="summary__cell">
+      <span class="label">Overall</span>
+      <span class="value" id="sum-overall">—</span>
+    </div>
+    <div class="summary__cell">
+      <span class="label">Classes held</span>
+      <span class="value" id="sum-held">0</span>
+    </div>
+    <div class="summary__cell">
+      <span class="label">Bunker left</span>
+      <span class="value" id="sum-skips">0</span>
+    </div>
+    <div class="summary__cell">
+      <span class="label">At risk</span>
+      <span class="value" id="sum-risk">0</span>
+    </div>
+  </section>
+
+  <section class="controls">
+    <form id="add-form" autocomplete="off">
+      <input id="new-name" type="text" placeholder="Subject name (e.g. Discrete Math)" maxlength="40" required aria-label="Subject name">
+      <input id="new-held" type="number" min="0" step="1" placeholder="Held" inputmode="numeric" aria-label="Classes held">
+      <input id="new-attended" type="number" min="0" step="1" placeholder="Attended" inputmode="numeric" aria-label="Classes attended">
+      <button type="submit">Add subject</button>
+    </form>
+    <div class="controls__tools">
+      <button class="ghost" id="btn-export" type="button">Export</button>
+      <button class="ghost" id="btn-import" type="button">Import</button>
+      <button class="ghost danger" id="btn-reset" type="button">Reset all</button>
+      <input type="file" id="file-input" accept="application/json" hidden>
+    </div>
+  </section>
+
+  <section id="list" class="list" aria-live="polite"></section>
+
+  <p class="empty" id="empty">No subjects yet. Add one above, or <button class="linkish" id="btn-demo" type="button">load a demo semester</button> to see how the maths works.</p>
+
+  <section class="explain">
+    <h2>What the numbers mean</h2>
+    <dl>
+      <dt>Bunker</dt>
+      <dd>Classes you can miss from here and still land exactly on your target. It is <code>floor(attended ÷ target − held)</code>. Once it hits zero, the next absence breaks the rule.</dd>
+      <dt>Recovery</dt>
+      <dd>If you are already below target, the classes you must attend back to back to climb out: <code>ceil((target × held − attended) ÷ (1 − target))</code>. Attending does not fix it instantly, because each class also adds one to the denominator.</dd>
+      <dt>Why one absence can hurt more than it looks</dt>
+      <dd>Percentages have a moving denominator. At 12 of 15 you are at 80%. Skip two and you are at 12 of 17, which is 70.6%: a 9.4 point drop from two classes.</dd>
+    </dl>
+    <p class="fineprint">Everything is stored in this browser's localStorage. No account, no server, no analytics. Export gives you a JSON file you can keep or import on another device.</p>
+  </section>
+
+  <footer>
+    <p>Built by <a href="https://github.com/muhammadmudasir-gif">Muhammad Mudasir</a> · <a href="https://github.com/muhammadmudasir-gif/attendance-bunker">source</a></p>
+    <p class="fineprint">Not affiliated with any university. Your registrar's portal is the final word.</p>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
